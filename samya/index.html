@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06020d">
 <title>Carta para Samya</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +41,7 @@ body.locked{overflow:hidden;height:100%}
 .env.open .flap{transform:rotateX(180deg);z-index:0}
 .env.open .seal{transform:scale(0);opacity:0}
 .env.open .paper{transform:translateY(-55%)}
-.hint{margin-top:26px;font-size:16px;opacity:.9;animation:pulse 2.2s ease-in-out infinite}
+.hint{margin-top:26px;text-shadow:0 1px 8px rgba(0,0,0,.6);font-size:16px;opacity:.9;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:clamp(56px,10vh,110px) max(5vw,16px,env(safe-area-inset-left,0px)) 140px}
 .hello{text-align:center;margin-bottom:34px}
@@ -132,6 +131,8 @@ function scene(){
   const s=T.scene;let g='';
   if(s.sun)g+=`<defs><radialGradient id="sg"><stop offset="0" stop-color="${s.sun[0]}"/><stop offset=".55" stop-color="${s.sun[1]}"/><stop offset="1" stop-color="${s.sun[1]}" stop-opacity="0"/></radialGradient></defs><circle cx="600" cy="330" r="230" fill="url(#sg)"/><circle cx="600" cy="330" r="110" fill="${s.sun[0]}"/>`;
   s.layers.forEach((c,i)=>{g+=ridge(s.base[i],s.amp[i],s.f[i],i*1.7+.4,c)});
+  if(s.palms){s.palms.forEach(([x,h,l])=>{const tx=x+l,ty=500-h;g+=`<path d="M${x} 500 Q${x+l*.2} ${500-h*.5} ${tx} ${ty}" stroke="${s.palmC}" stroke-width="${h/26}" fill="none" stroke-linecap="round"/>`;for(let k=0;k<7;k++){const a=-Math.PI+k*Math.PI/6+.1,len=h*.42,ex=tx+Math.cos(a)*len,ey=ty+Math.sin(a)*len*.5+len*.35;const mx=tx+Math.cos(a)*len*.55,my=ty+Math.sin(a)*len*.55-16,w=h/14;g+=`<path d="M${tx} ${ty} Q${(mx).toFixed(1)} ${(my-w).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx).toFixed(1)} ${(my+w).toFixed(1)} ${tx} ${ty}Z" fill="${s.palmC}"/>`}})}
+  if(s.cats){const cat=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${f*k} ${k})" fill="${s.catC}"><ellipse cx="0" cy="-28" rx="22" ry="30"/><circle cx="2" cy="-66" r="17"/><path d="M-12 -76 L-10 -98 L1 -82Z M8 -82 L18 -98 L17 -74Z"/><path d="M-18 -6 Q-52 -8 -44 -40" stroke="${s.catC}" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="-68" rx="2.6" ry="3.6" fill="#ffd84a"/><ellipse cx="-3" cy="-68" rx="2.6" ry="3.6" fill="#ffd84a"/></g>`;g+=cat(s.cats,452,1,1)+cat(s.cats+52,452,.86,-1)+`<path transform="translate(${s.cats+25} 360) scale(.9)" d="M0 8 C-14 -4 -8 -16 0 -9 C8 -16 14 -4 0 8Z" fill="#e8453c"/>`}
   if(s.water){g+=`<rect x="0" y="360" width="1200" height="140" fill="${s.water}"/>`;for(let i=0;i<16;i++){const w=260-i*14,y=370+i*8;g+=`<rect x="${600-w/2}" y="${y}" width="${w}" height="3" rx="1.5" fill="${s.sun[0]}" opacity="${(.8-i*.045).toFixed(2)}"/>`}}
   if(s.flowers){for(let i=0;i<46;i++){const x=rnd()*1200,h=60+rnd()*120,y=500-h,c=s.flowers[i%s.flowers.length],r=7+rnd()*7;g+=`<path d="M${x} 500 Q${x+12} ${y+h/2} ${x} ${y}" stroke="${s.stem}" stroke-width="3" fill="none"/>`;for(let k=0;k<5;k++){const a=k*1.2566;g+=`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r).toFixed(1)}" r="${r*.75}" fill="${c}"/>`}g+=`<circle cx="${x}" cy="${y}" r="${r*.5}" fill="${s.center}"/>`}g+=ridge(480,8,.01,2,s.stem)}
   if(s.weed){for(let i=0;i<34;i++){const x=rnd()*1200,h=90+rnd()*170;g+=`<path d="M${x} 500 C${x-30} ${500-h*.35} ${x+30} ${500-h*.65} ${x-6} ${500-h}" stroke="${s.weed[i%2]}" stroke-width="${5+rnd()*5}" stroke-linecap="round" fill="none"/>`}g+=ridge(470,10,.008,1,s.sand)}
@@ -155,6 +156,7 @@ function ambient(){
     if(k==='twinkle')Object.assign(p,{x:Math.random()*W,y:Math.random()*H*.72,r:R(.5,1.9),ph:R(0,7),sp:R(.6,2.2),c:C[0]});
     if(k==='petal')Object.assign(p,{x:R(0,W),y:-20,vy:R(.5,1.3),r:R(5,10),ph:R(0,7),rot:R(0,6),vr:R(-.03,.03),c:C[(Math.random()*C.length)|0]});
     if(k==='bubble')Object.assign(p,{x:R(0,W),y:H+20,vy:R(.4,1.3),r:R(3,12),ph:R(0,7)});
+    if(k==='butterfly')Object.assign(p,{x:R(0,W),y:H+20,vx:R(-.4,.4),vy:R(.5,1.1),r:R(7,12),ph:R(0,7),c:C[(Math.random()*2)|0]});
     if(k==='note')Object.assign(p,{x:R(0,W),y:H+20,vy:R(.4,1),r:R(12,22),ph:R(0,7),c:C[(Math.random()*C.length)|0],g:Math.random()<.5?'\u266A':'\u266B'});
     if(k==='lantern')Object.assign(p,{x:R(0,W),y:H+40,vy:R(.25,.7),r:R(9,17),ph:R(0,7)});
     P.push(make(k,p));
@@ -166,6 +168,7 @@ function burst(x,y,n){
   for(let i=0;i<n;i++){const a=R(0,Math.PI*2),v=R(2,B.k==='lantern'?3:9);
     if(B.k==='lantern'){P.push(make('lantern',{x:R(0,W),y:H+R(20,300),vy:R(.6,1.4),r:R(10,18),ph:R(0,7)}));continue}
     if(B.k==='bubble'){P.push(make('bubble',{x:R(0,W),y:H+R(0,200),vy:R(1.5,4),r:R(4,16),ph:R(0,7)}));continue}
+    if(B.bfly&&i<B.bfly)P.push(make('butterfly',{x,y,vx:R(-3,3),vy:R(.5,3),r:R(8,13),ph:R(0,7),c:C[(Math.random()*2)|0],burst:1}));
     P.push(make(B.k,{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,rot:R(0,6),vr:R(-.2,.2),r:R(3,7),c:C[(Math.random()*C.length)|0],life:1,dec:R(.006,.012),ph:R(0,7)}));
   }
 }
@@ -183,6 +186,7 @@ function frame(){
     else if(p.k==='petal'){p.y+=p.vy;p.x+=Math.sin(t*.02+p.ph)*.9+(p.vx||0);if(p.vx){p.vx*=.97;p.vy=Math.min(p.vy+.08,1.6)}p.rot+=p.vr;cx.globalAlpha=.9;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,7);cx.fill();cx.restore();if(p.y>H+30)p.life=0}
     else if(p.k==='bubble'){p.y-=p.vy;p.x+=Math.sin(t*.03+p.ph)*.6;cx.globalAlpha=.8;cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.3;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.stroke();cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.arc(p.x-p.r*.35,p.y-p.r*.35,p.r*.25,0,7);cx.fill();if(p.y<-30)p.life=0}
     else if(p.k==='lantern'){p.y-=p.vy;p.x+=Math.sin(t*.01+p.ph)*.3;const fl=.75+.25*Math.sin(t*.15+p.ph),g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,'rgba(255,190,90,'+(.45*fl)+')');g.addColorStop(1,'rgba(255,140,60,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r*3,0,7);cx.fill();cx.fillStyle=C[0];cx.beginPath();cx.roundRect?cx.roundRect(p.x-p.r*.7,p.y-p.r,p.r*1.4,p.r*1.9,p.r*.5):cx.rect(p.x-p.r*.7,p.y-p.r,p.r*1.4,p.r*1.9);cx.fill();cx.fillStyle='rgba(255,245,200,'+fl+')';cx.fillRect(p.x-p.r*.3,p.y+p.r*.5,p.r*.6,p.r*.3);if(p.y<-60)p.life=0}
+    else if(p.k==='butterfly'){p.y-=p.vy;p.x+=Math.sin(t*.015+p.ph)*1.1+p.vx;if(p.burst){p.vx*=.985;p.vy=p.vy*.99+.004}const fl=.15+.85*Math.abs(Math.sin(t*.22+p.ph)),r=p.r;cx.globalAlpha=.95;cx.save();cx.translate(p.x,p.y);cx.rotate(Math.sin(t*.02+p.ph)*.35);cx.fillStyle='#2a1208';cx.fillRect(-.8,-r*.5,1.6,r);cx.scale(fl,1);cx.fillStyle=p.c;cx.beginPath();cx.ellipse(-r*.55,-r*.2,r*.6,r*.45,-.4,0,7);cx.ellipse(r*.55,-r*.2,r*.6,r*.45,.4,0,7);cx.fill();cx.beginPath();cx.ellipse(-r*.38,r*.35,r*.38,r*.3,.3,0,7);cx.ellipse(r*.38,r*.35,r*.38,r*.3,-.3,0,7);cx.fill();cx.restore();if(p.y<-40||p.x<-40||p.x>W+40)p.life=0}
     else if(p.k==='note'){p.y-=p.vy;p.x+=Math.sin(t*.02+p.ph)*.5;cx.globalAlpha=Math.min(1,p.y/H*1.4);cx.fillStyle=p.c;cx.font=p.r+'px serif';cx.fillText(p.g,p.x,p.y);if(p.y<-30)p.life=0}
     else if(p.k==='spark'){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.06;p.life-=p.dec;cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.c;star(p.x,p.y,p.r*1.3)}
     else if(p.k==='confetti'){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.12;p.rot+=p.vr;p.life-=p.dec*.7;cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-p.r,-p.r*.5,p.r*2,p.r*Math.abs(Math.cos(t*.1+p.ph)));cx.restore()}
